@@ -1,0 +1,368 @@
+/* ==========================================================================
+   MOTION & SCROLL CHOREOGRAPHY — styles/animations.css
+   ==========================================================================
+   1. 2px Reading Progress Hairline
+   2. Dynamic Breathing & Pointer-Tracked Hero Ambient Glow (--hx, --hy)
+   3. Animated Amber-Gold Section Hairline Rules (.section-rule)
+   4. Animated Combiner SVG Pipeline & GSV Interactive Preview
+   5. Desktop-only Pointer Spotlight Sheen & Staggered Scroll-Reveal
+   ========================================================================== */
+
+/* 1. Top Reading Progress Hairline */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+  z-index: 200;
+  pointer-events: none;
+}
+
+/* 2. Full-Page Subtle Pointer Ambient Glow + Gentle Hero Top Wash */
+.page-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    680px circle at var(--px, 26%) var(--py, 26%),
+    rgba(217, 155, 82, 0.065),
+    transparent 65%
+  );
+}
+
+[data-theme="light"] .page-ambient {
+  background: radial-gradient(
+    680px circle at var(--px, 26%) var(--py, 26%),
+    rgba(166, 104, 30, 0.045),
+    transparent 65%
+  );
+}
+
+@keyframes hero-breathe {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.hero-ambient {
+  position: absolute;
+  inset: -12% -8% 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(
+      520px circle at var(--hx, 24%) var(--hy, 28%),
+      rgba(217, 155, 82, 0.09),
+      transparent 65%
+    ),
+    radial-gradient(
+      44% 50% at 82% 24%,
+      rgba(217, 155, 82, 0.05),
+      transparent 62%
+    );
+  transform: translate3d(0, var(--hero-shift, 0px), 0);
+  will-change: transform, opacity;
+  animation: hero-breathe 12s ease-in-out infinite;
+}
+
+[data-theme="light"] .hero-ambient {
+  background:
+    radial-gradient(
+      520px circle at var(--hx, 24%) var(--hy, 28%),
+      rgba(166, 104, 30, 0.065),
+      transparent 65%
+    ),
+    radial-gradient(
+      44% 50% at 82% 24%,
+      rgba(166, 104, 30, 0.035),
+      transparent 62%
+    );
+}
+
+/* 3. Animated Section Hairline Rule */
+.section-rule {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(100% - 2 * var(--gutter), var(--container-width));
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--border-strong) 18%,
+    var(--accent) 50%,
+    var(--border-strong) 82%,
+    transparent 100%
+  );
+  transform-origin: center;
+  transform: translateX(-50%) scaleX(1);
+  pointer-events: none;
+}
+
+.reveal-ready .section-rule[data-reveal] {
+  opacity: 0.25;
+  transform: translateX(-50%) scaleX(0.08);
+  transition:
+    transform 680ms var(--ease),
+    opacity 540ms var(--ease);
+}
+
+.reveal-ready .section-rule[data-reveal].is-visible {
+  opacity: 0.9;
+  transform: translateX(-50%) scaleX(1);
+}
+
+/* 4. Live Status Pulse Dot */
+@keyframes status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  display: inline-block;
+  flex-shrink: 0;
+  animation: status-pulse 2.6s ease-in-out infinite;
+}
+
+/* Combiner SVG Animated Flow & Box Pulse + GSV Hover Preview */
+@keyframes combiner-flow-pulse {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+@keyframes combiner-box-breathe {
+  0%,
+  100% {
+    fill-opacity: 0.85;
+    stroke-opacity: 0.85;
+  }
+  50% {
+    fill-opacity: 1;
+    stroke-opacity: 1;
+  }
+}
+
+.combiner-flow {
+  stroke-dasharray: 6 5;
+  animation: combiner-flow-pulse 1.8s linear infinite;
+}
+
+.combiner-target {
+  animation: combiner-box-breathe 3.2s ease-in-out infinite;
+  transition: stroke-width 220ms var(--ease), filter 220ms var(--ease);
+}
+
+.gsv-pill,
+.gsv-highlight {
+  transition:
+    transform 260ms var(--ease),
+    fill-opacity 260ms var(--ease),
+    stroke-width 260ms var(--ease);
+}
+
+@media (any-hover: hover) {
+  .project-card:hover .combiner-flow {
+    animation-duration: 0.95s;
+  }
+
+  .project-card:hover .combiner-target {
+    stroke-width: 1.75;
+    filter: drop-shadow(0 0 8px var(--accent-soft));
+  }
+
+  .project-card:hover .gsv-pill {
+    transform: translateX(3px);
+  }
+
+  .project-card:hover .gsv-highlight {
+    transform: translateX(-3px);
+    stroke-width: 1.5;
+  }
+}
+
+/* 5. Desktop-only Pointer Spotlight Sheen (Throughout all card sections) */
+.panel-card,
+.project-card,
+.stat-card,
+.contact-panel {
+  position: relative;
+}
+
+@media (any-hover: hover) {
+  .panel-card::before,
+  .project-card::before,
+  .stat-card::before,
+  .contact-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    background: radial-gradient(
+      440px circle at var(--mx, -50%) var(--my, -50%),
+      var(--spotlight),
+      transparent 72%
+    );
+    opacity: 0;
+    transition: opacity 200ms var(--ease);
+    pointer-events: none;
+  }
+
+  .skill-card::before,
+  .contact-panel::before {
+    background: radial-gradient(
+      640px 460px ellipse at var(--mx, -50%) var(--my, -50%),
+      var(--spotlight),
+      transparent 76%
+    );
+  }
+
+  .projects-grid.is-all .project-card--featured::before {
+    background: radial-gradient(
+      820px 380px ellipse at var(--mx, -50%) var(--my, -50%),
+      var(--spotlight),
+      transparent 75%
+    );
+  }
+
+  .panel-card:hover::before,
+  .project-card:hover::before,
+  .stat-card:hover::before,
+  .contact-panel:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Tactile Transitions & Hover Nudges */
+.nav-link,
+.btn,
+.icon-btn,
+.filter-btn,
+.project-card,
+.panel-card,
+.stat-card,
+.contact-row {
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-base) var(--ease);
+}
+
+.arrow-nudge {
+  display: inline-block;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.project-detail-btn:hover .arrow-nudge {
+  transform: translateX(3px);
+}
+
+.contact-link:hover .arrow-nudge {
+  transform: translate(2px, -2px);
+}
+
+/* 6. Staggered Scroll-Reveal Choreography */
+.reveal-ready [data-reveal]:not(.section-rule) {
+  opacity: 0;
+  transform: translateY(20px) scale(0.988);
+  transition:
+    opacity var(--dur-reveal) var(--ease) var(--reveal-delay, 0ms),
+    transform var(--dur-reveal) var(--ease) var(--reveal-delay, 0ms),
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+
+.reveal-ready [data-reveal]:not(.section-rule).is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.reveal-ready [data-reveal].has-revealed {
+  transition-delay: 0ms;
+}
+
+@media (any-hover: hover) {
+  .reveal-ready .panel-card[data-reveal].has-revealed:hover {
+    border-color: var(--accent);
+  }
+
+  .reveal-ready .project-card[data-reveal].has-revealed:hover,
+  .reveal-ready .beyond-card[data-reveal].has-revealed:hover,
+  .reveal-ready .stat-card[data-reveal].has-revealed:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+}
+
+/* Modal Entrance */
+dialog.project-dialog[open] {
+  animation: modal-fade var(--dur-fast) var(--ease);
+}
+
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .status-dot,
+  .hero-ambient,
+  .combiner-flow,
+  .combiner-target {
+    animation: none;
+  }
+
+  .hero-ambient {
+    transform: none !important;
+  }
+
+  .reveal-ready .section-rule[data-reveal],
+  .reveal-ready [data-reveal]:not(.section-rule) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
